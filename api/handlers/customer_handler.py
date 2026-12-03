@@ -190,9 +190,11 @@ class HandleCustomerRequest:
                 )
             )
     
-    async def bulk_delete(self, shop_id: str, ids: List[str]):
+    async def bulk_delete(self, shop_id: str, ids: List[str], executing_user_id: Optional[str] = None):
         try:
-            res = await CustomerService(session=self.session).bulk_delete(shop_id=shop_id, ids=ids)
+            res = await CustomerService(session=self.session).bulk_delete(
+                shop_id=shop_id, ids=ids, executing_user_id=executing_user_id
+            )
             await self.session.commit()
             return SuccessResponseTypDict(
                 detail=BaseResponseTypDict(

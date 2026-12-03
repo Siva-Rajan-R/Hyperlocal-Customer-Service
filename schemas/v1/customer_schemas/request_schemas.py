@@ -105,6 +105,7 @@ class GetAllCustomerSchema(BaseModel):
     exclude_no_outstanding:Optional[bool]=None
     exclude_zero_outstanding:Optional[bool]=None
     exclude_without_outstanding:Optional[bool]=None
+    include_meta:Optional[bool]=False
 
 
 class GetCustomerByShopIdSchema(BaseModel):
@@ -127,6 +128,7 @@ class GetCustomerByShopIdSchema(BaseModel):
     exclude_no_outstanding:Optional[bool]=None
     exclude_zero_outstanding:Optional[bool]=None
     exclude_without_outstanding:Optional[bool]=None
+    include_meta:Optional[bool]=False
 
 
 class GetCustomerByIdSchema(BaseModel):

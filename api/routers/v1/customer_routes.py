@@ -4,6 +4,7 @@ from typing import Annotated,Optional,List
 from infras.primary_db.main import get_pg_async_session,AsyncSession
 from hyperlocal_platform.core.enums.timezone_enum import TimeZoneEnum
 from core.utils.validate_fields import validate_fields
+from core.utils.user_info import require_delete_customer_permission
 from ...handlers.customer_handler import HandleCustomerRequest
 print(TimeZoneEnum)
 from icecream import ic
@@ -34,23 +35,43 @@ async def update(data:UpdateCustomerSchema,session:PG_ASYNC_SESSION):
 from pydantic import BaseModel
 class BulkDeleteCustomerSchema(BaseModel):
     ids: List[str]
+    shop_id: Optional[str] = None
 
 @router.delete('/{shop_id}/{id}')
-async def delete(session:PG_ASYNC_SESSION,data:DeleteCustomerSchema=Depends()):
+async def delete(
+    session:PG_ASYNC_SESSION,
+    data:DeleteCustomerSchema=Depends(),
+    user_id: str = Depends(require_delete_customer_permission),
+):
     return await HandleCustomerRequest(session=session).delete(data=data)
 
 @router.post('/{shop_id}/bulk-delete')
-async def bulk_delete_customers_shop(shop_id: str, data: BulkDeleteCustomerSchema, session: PG_ASYNC_SESSION):
-    return await HandleCustomerRequest(session=session).bulk_delete(shop_id=shop_id, ids=data.ids)
+async def bulk_delete_customers_shop(
+    shop_id: str,
+    data: BulkDeleteCustomerSchema,
+    session: PG_ASYNC_SESSION,
+    user_id: str = Depends(require_delete_customer_permission),
+):
+    return await HandleCustomerRequest(session=session).bulk_delete(shop_id=shop_id, ids=data.ids, executing_user_id=user_id)
 
 @router.delete('/{shop_id}/bulk')
-async def bulk_delete_customers_shop_delete(shop_id: str, data: BulkDeleteCustomerSchema, session: PG_ASYNC_SESSION):
-    return await HandleCustomerRequest(session=session).bulk_delete(shop_id=shop_id, ids=data.ids)
+async def bulk_delete_customers_shop_delete(
+    shop_id: str,
+    data: BulkDeleteCustomerSchema,
+    session: PG_ASYNC_SESSION,
+    user_id: str = Depends(require_delete_customer_permission),
+):
+    return await HandleCustomerRequest(session=session).bulk_delete(shop_id=shop_id, ids=data.ids, executing_user_id=user_id)
 
 @router.post('/bulk-delete')
-async def bulk_delete_customers(data: BulkDeleteCustomerSchema, session: PG_ASYNC_SESSION, shop_id: Optional[str] = None):
-    target_shop = shop_id or SHOP_ID
-    return await HandleCustomerRequest(session=session).bulk_delete(shop_id=target_shop, ids=data.ids)
+async def bulk_delete_customers(
+    data: BulkDeleteCustomerSchema,
+    session: PG_ASYNC_SESSION,
+    shop_id: Optional[str] = None,
+    user_id: str = Depends(require_delete_customer_permission),
+):
+    target_shop = shop_id or data.shop_id or SHOP_ID
+    return await HandleCustomerRequest(session=session).bulk_delete(shop_id=target_shop, ids=data.ids, executing_user_id=user_id)
 
 @router.post('/outstanding/add')
 async def add_outstanding(session:PG_ASYNC_SESSION,data:CreateCustomerOutstandingSchema):

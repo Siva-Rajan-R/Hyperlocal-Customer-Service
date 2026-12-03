@@ -237,7 +237,7 @@ class CustomerRepo:
         if conds:
             stmt = stmt.where(and_(*conds))
         
-        stmt = stmt.order_by(Customers.created_at.desc()).offset(offset=cursor).limit(limit=data.limit)
+        stmt = stmt.order_by(Customers.created_at.desc(), Customers.id.asc()).offset(offset=cursor).limit(limit=data.limit)
         res=(await self.session.execute(stmt)).mappings().all()
         return res
     
@@ -308,16 +308,27 @@ class CustomerRepo:
             else:
                 conds.append(or_(Customers.outstanding_infos == None, amount_expr <= 0.0))
 
+        include_meta = bool(getattr(data, 'include_meta', False))
+        total_count = None
+        if include_meta:
+            count_stmt = select(func.count(Customers.id)).where(and_(*conds))
+            total_count = int((await self.session.execute(count_stmt)).scalar_one() or 0)
+
         stmt=(
             select(
                 *self.customer_cols
             )
             .where(and_(*conds))
-            .order_by(Customers.created_at.desc())
+            .order_by(Customers.created_at.desc(), Customers.id.asc())
             .offset(offset=cursor).limit(limit=data.limit)
         )
 
         res=(await self.session.execute(stmt)).mappings().all()
+        if include_meta:
+            return {
+                "customers": list(res),
+                "total_count": total_count or 0
+            }
         return res
     
     async def getby_id(self,data:GetCustomerByIdSchema) -> List[dict] | list:
