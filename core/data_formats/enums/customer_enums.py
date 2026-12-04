@@ -3,7 +3,12 @@ from enum import Enum
 
 
 class CustomerPaymentTermsEnums(str,Enum):
-    SEVEN_DAYS="7_DAYS"
+    SEVEN_DAYS="7_DAYS"    
+    FIFTEEN_DAYS="14_DAYS"
+    THIRTY_DAYS="30_DAYS"
+    ONE_HUNDRED_EIGHTY_DAYS="180_DAYS"
+
+    
 
 class CustomerOutstandingAddEnums(str,Enum):
     INCREMENT="INCREMENT"
